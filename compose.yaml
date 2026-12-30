@@ -1,0 +1,48 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: projecthub-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/projecthub
+      SPRING_DATASOURCE_USERNAME: projecthub
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    volumes:
+      - ./secrets:/secrets:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - projecthub-network
+
+  database:
+    image: postgres:15.20-trixie
+    container_name: projecthub-database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: projecthub
+      POSTGRES_USER: projecthub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projecthub -d projecthub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - projecthub-network
+
+volumes:
+  db-data:
+
+networks:
+  projecthub-network:
+    driver: bridge
