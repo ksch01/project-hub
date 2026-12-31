@@ -1,22 +1,30 @@
 package io.github.ksch01.projecthub.controller;
 
+import io.github.ksch01.projecthub.dto.AccessToken;
 import io.github.ksch01.projecthub.dto.CreateUserRequest;
 import io.github.ksch01.projecthub.dto.LoginUserRequest;
-import io.github.ksch01.projecthub.dto.RefreshTokenRequest;
 import io.github.ksch01.projecthub.dto.SessionTokens;
 import io.github.ksch01.projecthub.entity.User;
 import io.github.ksch01.projecthub.exception.MalformedHeaderException;
 import io.github.ksch01.projecthub.repository.UserRepository;
 import io.github.ksch01.projecthub.service.SessionService;
+import io.github.ksch01.projecthub.exception.UnauthorizedException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/auth")
@@ -42,6 +50,38 @@ public class UserController {
         return deviceId;
     }
 
+    private String getRefreshToken(HttpServletRequest httpRequest) {
+        return Arrays.stream(
+                Optional.ofNullable(httpRequest.getCookies())
+                        .orElse(new Cookie[0])
+                )
+                .filter(cookie -> "refresh_token".equals(cookie.getName()))
+                .map(Cookie::getValue)
+                .findFirst()
+                .orElseThrow(() -> new UnauthorizedException("Missing refresh token"));
+    }
+
+    private ResponseEntity.BodyBuilder setRefreshToken(ResponseEntity.BodyBuilder response, String refreshToken, Duration duration) {
+        ResponseCookie cookie = ResponseCookie.from(
+                        "refresh_token",
+                        refreshToken
+                )
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Lax")
+                .path("/api/auth")
+                .maxAge(duration)
+                .build();
+
+        return response.header(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+    private ResponseEntity<Object> getSessionResponse(SessionTokens sessionTokens) {
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.OK);
+        return setRefreshToken(response, sessionTokens.refreshToken(), Duration.ofDays(SessionService.SESSION_DURATION))
+                .body(new AccessToken(sessionTokens.accessToken()));
+    }
+
     @PostMapping("/create")
     ResponseEntity<Object> createUser(@RequestBody @Valid CreateUserRequest createUserRequest, HttpServletRequest httpRequest) {
         String deviceId = getDeviceId(httpRequest);
@@ -61,7 +101,7 @@ public class UserController {
 
         SessionTokens sessionTokens = sessionService.initSession(persisted, deviceId);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(sessionTokens);
+        return getSessionResponse(sessionTokens);
     }
 
     @PostMapping("/login")
@@ -74,21 +114,23 @@ public class UserController {
         }
         SessionTokens sessionTokens = sessionService.initSession(persisted, deviceId);
 
-        return ResponseEntity.status(HttpStatus.OK).body(sessionTokens);
+        return getSessionResponse(sessionTokens);
     }
 
     @PostMapping("/refresh")
-    ResponseEntity<Object> refreshAuth(@RequestBody @Valid RefreshTokenRequest refreshTokenRequest, HttpServletRequest httpRequest) {
+    ResponseEntity<Object> refreshAuth(HttpServletRequest httpRequest) {
         String deviceId = getDeviceId(httpRequest);
+        String refreshToken = getRefreshToken(httpRequest);
 
-        SessionTokens sessionTokens = sessionService.refreshSession(refreshTokenRequest.token(), deviceId);
+        SessionTokens sessionTokens = sessionService.refreshSession(refreshToken, deviceId);
 
-        return ResponseEntity.status(HttpStatus.OK).body(sessionTokens);
+        return getSessionResponse(sessionTokens);
     }
 
     @PostMapping("/logout")
-    ResponseEntity<Object> logoutUser(@RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
-        sessionService.revokeSession(refreshTokenRequest.token());
-        return ResponseEntity.status(HttpStatus.OK).build();
+    ResponseEntity<Object> logoutUser(HttpServletRequest httpRequest) {
+        sessionService.revokeSession(getRefreshToken(httpRequest));
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.OK);
+        return setRefreshToken(response, "", Duration.ZERO).build();
     }
 }

@@ -6,17 +6,12 @@ import {
     type ReactNode,
 } from 'react'
 
-type User = {
-    id: number
-    email: string
-    username: string
-
+type Auth = {
     accessToken: string
-    refreshToken: string
 }
 
 type AuthContextType = {
-    user: User | null
+    auth: Auth | null
     isAuthenticated: boolean
     isLoading: boolean
     login: (email: string, password: string) => Promise<void>
@@ -26,24 +21,28 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<User | null>(null)
+    const [auth, setAuth] = useState<Auth | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
         const checkAuth = async () => {
             try {
-                const response = await fetch('/api/auth/me', {
+                const response = await fetch('/api/auth/refresh', {
+                    method: 'POST',
+                    headers: {
+                        'X-Device-Id': 'debug-test'
+                    },
                     credentials: 'include',
                 })
 
                 if (response.ok) {
-                    const user = await response.json()
-                    setUser(user)
+                    const auth = await response.json()
+                    setAuth(auth)
                 } else {
-                    setUser(null)
+                    setAuth(null)
                 }
             } catch {
-                setUser(null)
+                setAuth(null)
             } finally {
                 setIsLoading(false)
             }
@@ -66,8 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw new Error('Login failed')
         }
 
-        const user = await response.json()
-        setUser(user)
+        const auth = await response.json()
+        setAuth(auth)
     }
 
     const logout = async () => {

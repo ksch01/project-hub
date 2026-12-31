@@ -24,7 +24,7 @@ import java.util.HexFormat;
 @Service
 public class SessionService {
 
-    private static final long SESSION_DURATION = Duration.ofDays(7).toSeconds();
+    public static final long SESSION_DURATION = Duration.ofDays(7).toSeconds();
 
     private final SessionRepository sessionRepository;
     private final JwtEncoder jwtEncoder;
