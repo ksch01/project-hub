@@ -9,7 +9,7 @@ import TechStack from "../components/sections/TechStack.tsx";
 
 type Theme = 'light' | 'dark'
 
-function App() {
+function Landing() {
 
   const [theme] = useState<Theme>(() => {
     const savedTheme = localStorage.getItem('theme')
@@ -48,4 +48,4 @@ function App() {
   )
 }
 
-export default App
+export default Landing

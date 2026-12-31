@@ -3,12 +3,12 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import "./styles/index.css"
 
-import App from './pages/App.tsx'
+import Landing from './pages/Landing.tsx'
 
 const router = createBrowserRouter([
     {
         path: "/",
-        element: <App />,
+        element: <Landing />,
     },
 ]);
 
