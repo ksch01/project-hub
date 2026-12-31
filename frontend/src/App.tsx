@@ -7,6 +7,7 @@ import {
   ChartNoAxesCombined,
   Moon,
   Sun,
+  ArrowUpRight
 } from 'lucide-react'
 
 type Theme = 'light' | 'dark'
@@ -88,7 +89,7 @@ function App() {
                 rel="noreferrer"
                 className="hidden rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-secondary sm:block"
             >
-              View on GitHub ↗
+              View on GitHub <ArrowUpRight size={18} className="text-primary inline" />
             </a>
 
             <button
@@ -108,7 +109,7 @@ function App() {
               <a href="#about" onClick={closeMenu}>About</a>
               <a href="#tech" onClick={closeMenu}>Tech Stack</a>
               <a href="https://github.com/ksch01/project-hub" target="_blank" rel="noreferrer">
-                GitHub ↗
+                GitHub <ArrowUpRight size={18} className="text-primary inline" />
               </a>
             </div>
         )}
@@ -140,13 +141,13 @@ function App() {
                     rel="noreferrer"
                     className="rounded-lg bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-hover"
                 >
-                  Explore on GitHub ↗
+                  Explore on GitHub <ArrowUpRight size={18} className="text-primary inline" />
                 </a>
                 <a
                     href="#features"
                     className="rounded-lg border border-border px-6 py-3 font-semibold transition-colors hover:bg-surface-secondary"
                 >
-                  Discover features
+                  Get started
                 </a>
               </div>
 
@@ -298,7 +299,7 @@ function App() {
               rel="noreferrer"
               className="transition-colors hover:text-primary"
           >
-            GitHub Repository ↗
+            GitHub Repository <ArrowUpRight size={18} className="text-primary inline" />
           </a>
         </footer>
       </div>
