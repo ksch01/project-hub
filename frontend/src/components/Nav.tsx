@@ -1,4 +1,4 @@
-import {ArrowUpRight, Moon, Sun, Menu} from "lucide-react";
+import {ArrowUpRight, Moon, Sun, Menu, LayoutDashboard} from "lucide-react";
 import {useEffect, useState} from "react";
 
 type Theme = 'light' | 'dark'
@@ -26,9 +26,7 @@ function Nav({links} : {links: {href: string, title: string}[]}) {
         <>
             <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
                 <a href="#" className="flex items-center gap-2 text-xl font-bold">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
-                        P
-                    </span>
+                    <LayoutDashboard size={24} className="text-primary"/>
                     Project Hub
                 </a>
 

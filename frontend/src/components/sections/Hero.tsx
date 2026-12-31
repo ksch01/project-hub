@@ -30,7 +30,7 @@ function Hero() {
                         Explore on GitHub <ArrowUpRight size={18} className="text-white inline" />
                     </a>
                     <a
-                        href="#"
+                        href="/app"
                         className="rounded-lg border border-border px-6 py-3 font-semibold transition-colors hover:bg-surface-secondary"
                     >
                         Get started
