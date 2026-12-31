@@ -15,9 +15,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequestMapping("/auth")
 public class UserController {
 
     private final UserRepository userRepository;
@@ -40,7 +42,7 @@ public class UserController {
         return deviceId;
     }
 
-    @PostMapping("/auth/create")
+    @PostMapping("/create")
     ResponseEntity<Object> createUser(@RequestBody @Valid CreateUserRequest createUserRequest, HttpServletRequest httpRequest) {
         String deviceId = getDeviceId(httpRequest);
 
@@ -62,7 +64,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(sessionTokens);
     }
 
-    @PostMapping("/auth/login")
+    @PostMapping("/login")
     ResponseEntity<Object> loginUser(@RequestBody @Valid LoginUserRequest loginUserRequest, HttpServletRequest httpRequest) {
         String deviceId = getDeviceId(httpRequest);
 
@@ -75,7 +77,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(sessionTokens);
     }
 
-    @PostMapping("/auth/refresh")
+    @PostMapping("/refresh")
     ResponseEntity<Object> refreshAuth(@RequestBody @Valid RefreshTokenRequest refreshTokenRequest, HttpServletRequest httpRequest) {
         String deviceId = getDeviceId(httpRequest);
 
@@ -84,7 +86,7 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(sessionTokens);
     }
 
-    @PostMapping("/auth/logout")
+    @PostMapping("/logout")
     ResponseEntity<Object> logoutUser(@RequestBody @Valid RefreshTokenRequest refreshTokenRequest) {
         sessionService.revokeSession(refreshTokenRequest.token());
         return ResponseEntity.status(HttpStatus.OK).build();
