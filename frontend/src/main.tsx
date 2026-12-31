@@ -1,9 +1,9 @@
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import "./index.css"
+import "./styles/index.css"
 
-import App from './App.tsx'
+import App from './pages/App.tsx'
 
 const router = createBrowserRouter([
     {
