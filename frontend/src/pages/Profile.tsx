@@ -6,6 +6,7 @@ import {
     Loader2
 } from "lucide-react"
 
+import { deleteUser } from "../util/api.ts"
 import { useAuth } from "../context/AuthContext.tsx"
 import AppSidebar from "../components/AppSidebar"
 import AppHeader from "../components/AppHeader"
@@ -23,6 +24,7 @@ function Profile() {
     const [ showDelete, setShowDelete ] = useState(false)
     const [ deleteConfirmed, setDeleteConfirmed ] = useState(false)
     const [ isDeleteLoading, setIsDeleteLoading ] = useState(false)
+    const [ deleteError, setDeleteError ] = useState("")
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -33,6 +35,16 @@ function Profile() {
         if ( !deleteConfirmed ) return
 
         setIsDeleteLoading(true)
+
+        const response = await deleteUser(password)
+
+        if (response.ok) {
+            navigate("/login")
+        } else {
+            setDeleteError(`Failed to delete account. (${response.status} ${response.statusText})`)
+        }
+
+        setIsDeleteLoading(false)
     }
 
     const handleShowDelete = () => {
@@ -178,6 +190,12 @@ function Profile() {
                                                 This action cannot be undone.
                                             </span>
                                         </label>
+
+                                        {deleteError && (
+                                            <p className="text-sm text-red-500">
+                                                {deleteError}
+                                            </p>
+                                        )}
                                     </div>
 
                                     <div className="flex items-center justify-end pt-6">
