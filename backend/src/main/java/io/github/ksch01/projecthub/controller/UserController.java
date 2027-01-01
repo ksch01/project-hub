@@ -78,7 +78,7 @@ public class UserController {
 
     private ResponseEntity<Object> getSessionResponse(SessionService.Tokens sessionTokens, User user) {
         ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.OK);
-        return setRefreshToken(response, sessionTokens.refreshToken(), Duration.ofDays(SessionService.SESSION_DURATION))
+        return setRefreshToken(response, sessionTokens.refreshToken(), SessionService.SESSION_DURATION)
                 .body(new AuthResponse(sessionTokens.accessToken(), new UserDto(user)));
     }
 

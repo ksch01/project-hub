@@ -33,7 +33,8 @@ public class SessionService {
        User user
     ) {}
 
-    public static final long SESSION_DURATION = Duration.ofDays(7).toSeconds();
+    public static final Duration SESSION_DURATION = Duration.ofDays(7);
+    public static final long SESSION_DURATION_SECONDS = SESSION_DURATION.toSeconds();
 
     private final SessionRepository sessionRepository;
     private final JwtEncoder jwtEncoder;
@@ -98,7 +99,7 @@ public class SessionService {
         }
 
         session.setToken(hashToken(sessionTokens.refreshToken()));
-        session.setExpire(now.plusSeconds(SESSION_DURATION));
+        session.setExpire(now.plusSeconds(SESSION_DURATION_SECONDS));
 
         sessionRepository.save(session);
 
@@ -126,7 +127,7 @@ public class SessionService {
         );
 
         session.setToken(hashToken(sessionTokens.refreshToken()));
-        session.setExpire(now.plusSeconds(SESSION_DURATION));
+        session.setExpire(now.plusSeconds(SESSION_DURATION_SECONDS));
 
         sessionRepository.save(session);
 
