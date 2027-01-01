@@ -1,17 +1,18 @@
+import { useState, useRef, useEffect } from "react"
+import { Search, Bell, User, LogOut, Settings, ChevronDown } from "lucide-react"
+import { Link, useNavigate } from "react-router"
 
-import { useState, useRef, useEffect } from "react";
-import { Search, Bell, User, LogOut, Settings, ChevronDown } from "lucide-react";
-
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/AuthContext"
 
 interface AppHeaderProps {
-    page: string;
+    page: string
 }
 
 export default function AppHeader({ page, }: AppHeaderProps) {
-    const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement>(null);
-    const { user, logout } = useAuth();
+    const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+    const menuRef = useRef<HTMLDivElement>(null)
+    const { user, logout } = useAuth()
+    const { navigate } = useNavigate()
 
     // Close menu when clicking outside
     useEffect(() => {
@@ -20,16 +21,16 @@ export default function AppHeader({ page, }: AppHeaderProps) {
                 menuRef.current &&
                 !menuRef.current.contains(event.target as Node)
             ) {
-                setAccountMenuOpen(false);
+                setAccountMenuOpen(false)
             }
         }
 
-        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("mousedown", handleClickOutside)
 
         return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, []);
+            document.removeEventListener("mousedown", handleClickOutside)
+        }
+    }, [])
 
     const handleLogout = async () => {
         setAccountMenuOpen(false);
@@ -37,7 +38,7 @@ export default function AppHeader({ page, }: AppHeaderProps) {
             await logout()
             navigate("/login", { replace: true })
         } catch { }
-    };
+    }
 
     return (
         <header className="flex h-16 items-center justify-between border-b border-border bg-surface px-6 lg:px-10">
@@ -95,23 +96,15 @@ export default function AppHeader({ page, }: AppHeaderProps) {
                             </div>
 
                             <div className="p-1.5">
-                                <button
+                                <Link
+                                    to="/app/profile"
                                     role="menuitem"
                                     onClick={() => setAccountMenuOpen(false)}
                                     className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-background hover:text-text-primary"
                                 >
                                     <User size={16} />
                                     Profile
-                                </button>
-
-                                <button
-                                    role="menuitem"
-                                    onClick={() => setAccountMenuOpen(false)}
-                                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-background hover:text-text-primary"
-                                >
-                                    <Settings size={16} />
-                                    Settings
-                                </button>
+                                </Link>
                             </div>
 
                             <div className="border-t border-border p-1.5">
