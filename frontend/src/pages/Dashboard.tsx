@@ -13,12 +13,13 @@ import {
     Search,
     Bell,
 } from 'lucide-react'
+import { Link } from "react-router"
 
 import AppSidebar from "../components/AppSidebar.tsx"
 import AppHeader from "../components/AppHeader.tsx"
 import AppGreeting from "../components/sections/AppGreeting.tsx"
-import {useAuth} from "../context/AuthContext.tsx";
-import {useNavigate} from "react-router";
+import {useAuth} from "../context/AuthContext.tsx"
+import {useNavigate} from "react-router"
 
 const projects = [
     {
@@ -145,9 +146,9 @@ function DashboardPage() {
                                         Keep track of your ongoing work.
                                     </p>
                                 </div>
-                                <a href="/app/projects" className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                                <Link to="/app/projects" className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
                                     View all <ArrowRight size={16} />
-                                </a>
+                                </Link>
                             </div>
 
                             <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -208,9 +209,9 @@ function DashboardPage() {
                                         Tasks that need your attention.
                                     </p>
                                 </div>
-                                <a href="/app/tasks" className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                                <Link to="/app/tasks" className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">
                                     View all <ArrowRight size={16} />
-                                </a>
+                                </Link>
                             </div>
 
                             <div className="rounded-xl border border-border bg-surface">
