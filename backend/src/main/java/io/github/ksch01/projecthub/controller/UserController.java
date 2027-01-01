@@ -1,9 +1,9 @@
 package io.github.ksch01.projecthub.controller;
 
-import io.github.ksch01.projecthub.dto.AccessToken;
+import io.github.ksch01.projecthub.dto.AuthResponse;
 import io.github.ksch01.projecthub.dto.CreateUserRequest;
 import io.github.ksch01.projecthub.dto.LoginUserRequest;
-import io.github.ksch01.projecthub.dto.SessionTokens;
+import io.github.ksch01.projecthub.dto.UserDto;
 import io.github.ksch01.projecthub.entity.User;
 import io.github.ksch01.projecthub.exception.MalformedHeaderException;
 import io.github.ksch01.projecthub.repository.UserRepository;
@@ -76,10 +76,10 @@ public class UserController {
         return response.header(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
-    private ResponseEntity<Object> getSessionResponse(SessionTokens sessionTokens) {
+    private ResponseEntity<Object> getSessionResponse(SessionService.Tokens sessionTokens, User user) {
         ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.OK);
         return setRefreshToken(response, sessionTokens.refreshToken(), Duration.ofDays(SessionService.SESSION_DURATION))
-                .body(new AccessToken(sessionTokens.accessToken()));
+                .body(new AuthResponse(sessionTokens.accessToken(), new UserDto(user)));
     }
 
     @PostMapping("/create")
@@ -99,9 +99,9 @@ public class UserController {
 
         persisted = userRepository.save(user);
 
-        SessionTokens sessionTokens = sessionService.initSession(persisted, deviceId);
+        SessionService.Tokens sessionTokens = sessionService.initSession(persisted, deviceId);
 
-        return getSessionResponse(sessionTokens);
+        return getSessionResponse(sessionTokens, persisted);
     }
 
     @PostMapping("/login")
@@ -112,9 +112,9 @@ public class UserController {
         if (persisted == null || !passwordEncoder.matches(loginUserRequest.password(), persisted.getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        SessionTokens sessionTokens = sessionService.initSession(persisted, deviceId);
+        SessionService.Tokens sessionTokens = sessionService.initSession(persisted, deviceId);
 
-        return getSessionResponse(sessionTokens);
+        return getSessionResponse(sessionTokens, persisted);
     }
 
     @PostMapping("/refresh")
@@ -122,9 +122,9 @@ public class UserController {
         String deviceId = getDeviceId(httpRequest);
         String refreshToken = getRefreshToken(httpRequest);
 
-        SessionTokens sessionTokens = sessionService.refreshSession(refreshToken, deviceId);
+        SessionService.Refresh sessionRefresh = sessionService.refreshSession(refreshToken, deviceId);
 
-        return getSessionResponse(sessionTokens);
+        return getSessionResponse(sessionRefresh.tokens(), sessionRefresh.user());
     }
 
     @PostMapping("/logout")

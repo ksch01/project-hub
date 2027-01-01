@@ -8,6 +8,11 @@ import {
 
 type Auth = {
     accessToken: string
+    user: {
+        id: number
+        name: string
+        email: string
+    }
 }
 
 type AuthContextType = {

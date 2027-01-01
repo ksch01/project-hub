@@ -1,6 +1,5 @@
 package io.github.ksch01.projecthub.service;
 
-import io.github.ksch01.projecthub.dto.SessionTokens;
 import io.github.ksch01.projecthub.entity.Session;
 import io.github.ksch01.projecthub.entity.User;
 import io.github.ksch01.projecthub.exception.SessionExpiredException;
@@ -23,6 +22,16 @@ import java.util.HexFormat;
 
 @Service
 public class SessionService {
+
+    public record Tokens (
+        String accessToken,
+        String refreshToken
+    ) {}
+
+    public record Refresh (
+       Tokens tokens,
+       User user
+    ) {}
 
     public static final long SESSION_DURATION = Duration.ofDays(7).toSeconds();
 
@@ -72,10 +81,10 @@ public class SessionService {
                 .encodeToString(bytes);
     }
 
-    public SessionTokens initSession(User user, String deviceId) {
+    public SessionService.Tokens initSession(User user, String deviceId) {
         Instant now = Instant.now();
 
-        SessionTokens sessionTokens = new SessionTokens(
+        SessionService.Tokens sessionTokens = new SessionService.Tokens(
                 generateAccessToken(user, now),
                 generateRefreshToken()
         );
@@ -97,7 +106,7 @@ public class SessionService {
     }
 
     @Transactional
-    public SessionTokens refreshSession(String refreshToken, String deviceId) {
+    public SessionService.Refresh refreshSession(String refreshToken, String deviceId) {
         Session session = sessionRepository.findByToken(hashToken(refreshToken));
 
         if (session == null || !session.getDeviceId().equals(deviceId)) throw new SessionInvalidException("Session token is invalid.");
@@ -109,8 +118,10 @@ public class SessionService {
             throw new SessionExpiredException("Session token is expired.");
         }
 
-        SessionTokens sessionTokens = new SessionTokens(
-                generateAccessToken(session.getUser(), now),
+        User user = session.getUser();
+
+        SessionService.Tokens sessionTokens = new SessionService.Tokens(
+                generateAccessToken(user, now),
                 generateRefreshToken()
         );
 
@@ -119,7 +130,7 @@ public class SessionService {
 
         sessionRepository.save(session);
 
-        return sessionTokens;
+        return new SessionService.Refresh(sessionTokens, user);
     }
 
     public void revokeSession(String refreshToken) {
