@@ -16,6 +16,7 @@ import {
 
 import AppSidebar from "../components/AppSidebar.tsx"
 import AppHeader from "../components/AppHeader.tsx"
+import AppGreeting from "../components/sections/AppGreeting.tsx"
 import {useAuth} from "../context/AuthContext.tsx";
 import {useNavigate} from "react-router";
 
@@ -78,7 +79,7 @@ function DashboardPage() {
         <div className="min-h-screen bg-background text-text-primary">
             <div className="flex min-h-screen">
 
-                <AppSidebar />
+                <AppSidebar page="Dashboard"/>
 
                 <main className="min-w-0 flex-1">
 
@@ -86,22 +87,7 @@ function DashboardPage() {
 
                     <div className="mx-auto max-w-7xl space-y-8 px-6 py-8 lg:px-10">
 
-                        {/* Welcome */}
-                        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                            <div>
-                                <h1 className="text-2xl font-bold tracking-tight">
-                                    Good morning, John 👋
-                                </h1>
-                                <p className="mt-1 text-sm text-text-secondary">
-                                    Here's what's happening with your projects today.
-                                </p>
-                            </div>
-
-                            <button className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover">
-                                <Plus size={18} />
-                                New Project
-                            </button>
-                        </section>
+                        <AppGreeting />
 
                         {/* Statistics */}
                         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

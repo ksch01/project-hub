@@ -7,6 +7,9 @@ import "./styles/index.css";
 import Landing from "./pages/Landing.tsx";
 import Login from "./pages/Login.tsx";
 import Dashboard from "./pages/Dashboard.tsx";
+import Projects from "./pages/Projects.tsx";
+import Tasks from "./pages/Tasks.tsx";
+import Team from "./pages/Team.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import { AuthProvider } from "./context/AuthContext.tsx";
 
@@ -26,6 +29,18 @@ const router = createBrowserRouter([
                 path: "/app",
                 element: <Dashboard />,
             },
+            {
+                path: "/app/projects",
+                element: <Projects />
+            },
+            {
+                path: "/app/tasks",
+                element: <Tasks />
+            },
+            {
+                path: "/app/team",
+                element: <Team />
+            }
         ],
     },
 ]);
