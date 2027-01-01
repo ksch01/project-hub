@@ -1,5 +1,6 @@
-import {ArrowUpRight, Moon, Sun, Menu, LayoutDashboard} from "lucide-react";
-import {useEffect, useState} from "react";
+import {ArrowUpRight, Moon, Sun, Menu, LayoutDashboard} from "lucide-react"
+import {useEffect, useState} from "react"
+import {Link} from "react-router"
 
 type Theme = 'light' | 'dark'
 
@@ -25,15 +26,15 @@ function Nav({links} : {links: {href: string, title: string}[]}) {
     return (
         <>
             <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-                <a href="/" className="flex items-center gap-2 text-xl font-bold">
+                <Link to="/" className="flex items-center gap-2 text-xl font-bold">
                     <LayoutDashboard size={24} className="text-primary"/>
                     Project Hub
-                </a>
+                </Link>
 
                 <div className="hidden items-center gap-8 text-sm text-text-secondary md:flex">
                 {
                     links.map(link =>
-                        <a key={link.href} href={link.href} className="transition-colors hover:text-primary">{link.title}</a>
+                        <Link key={link.href} to={link.href} className="transition-colors hover:text-primary">{link.title}</Link>
                     )
                 }
             </div>
@@ -72,7 +73,7 @@ function Nav({links} : {links: {href: string, title: string}[]}) {
             <div className="flex flex-col gap-4 border-t border-border bg-surface px-6 py-5 text-text-secondary md:hidden">
                 {
                     links.map(link =>
-                        <a href={link.href} onClick={closeMenu}>{link.title}</a>
+                        <Link to={link.href} onClick={closeMenu}>{link.title}</Link>
                     )
                 }
                 <a href="https://github.com/ksch01/project-hub" target="_blank" rel="noreferrer">

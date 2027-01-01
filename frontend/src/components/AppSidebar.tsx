@@ -1,4 +1,5 @@
 import {FolderKanban, LayoutDashboard, ListTodo, Settings, Users} from "lucide-react";
+import { Link } from "react-router";
 
 interface AppSidebarProps {
     page: string;
@@ -19,29 +20,29 @@ function AppSidebar({ page } : AppSidebarProps) {
             </p>
 
             <nav className="space-y-1">
-                <a href="/app" className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${page == 'Dashboard' ? "bg-primary/10 font-medium text-primary" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}>
+                <Link to="/app" className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${page == 'Dashboard' ? "bg-primary/10 font-medium text-primary" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}>
                     <LayoutDashboard size={18} />
                     Dashboard
-                </a>
-                <a href="/app/projects" className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${page == 'Projects' ? "bg-primary/10 font-medium text-primary" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}>
+                </Link>
+                <Link to="/app/projects" className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${page == 'Projects' ? "bg-primary/10 font-medium text-primary" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}>
                     <FolderKanban size={18} />
                     Projects
-                </a>
-                <a href="/app/tasks" className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${page == 'Tasks' ? "bg-primary/10 font-medium text-primary" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}>
+                </Link>
+                <Link to="/app/tasks" className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${page == 'Tasks' ? "bg-primary/10 font-medium text-primary" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}>
                     <ListTodo size={18} />
                     My Tasks
-                </a>
-                <a href="/app/team" className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${page == 'Team' ? "bg-primary/10 font-medium text-primary" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}>
+                </Link>
+                <Link to="/app/team" className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${page == 'Team' ? "bg-primary/10 font-medium text-primary" : "text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}>
                     <Users size={18} />
                     Team
-                </a>
+                </Link>
             </nav>
 
             <div className="mt-auto">
-                <a href="/app/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary hover:bg-surface-secondary hover:text-text-primary">
+                <Link to="/app/#settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary hover:bg-surface-secondary hover:text-text-primary">
                     <Settings size={18} />
                     Settings
-                </a>
+                </Link>
             </div>
         </aside>
     )

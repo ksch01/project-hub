@@ -12,37 +12,43 @@ import Tasks from "./pages/Tasks.tsx";
 import Team from "./pages/Team.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import { AuthProvider } from "./context/AuthContext.tsx";
+import RootLayout from "./components/RootLayout.tsx"
 
 const router = createBrowserRouter([
     {
-        path: "/",
-        element: <Landing />,
-    },
-    {
-        path: "/login",
-        element: <Login />
-    },
-    {
-        element: <ProtectedRoute />,
+        element: <RootLayout/>,
         children: [
             {
-                path: "/app",
-                element: <Dashboard />,
+                path: "/",
+                element: <Landing/>,
             },
             {
-                path: "/app/projects",
-                element: <Projects />
+                path: "/login",
+                element: <Login/>
             },
             {
-                path: "/app/tasks",
-                element: <Tasks />
+                element: <ProtectedRoute/>,
+                children: [
+                    {
+                        path: "/app",
+                        element: <Dashboard/>,
+                    },
+                    {
+                        path: "/app/projects",
+                        element: <Projects/>
+                    },
+                    {
+                        path: "/app/tasks",
+                        element: <Tasks/>
+                    },
+                    {
+                        path: "/app/team",
+                        element: <Team/>
+                    }
+                ],
             },
-            {
-                path: "/app/team",
-                element: <Team />
-            }
-        ],
-    },
+        ]
+    }
 ]);
 
 const root = document.getElementById("root")!;
