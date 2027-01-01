@@ -1,5 +1,6 @@
-import {ArrowUpRight} from "lucide-react";
-import DashboardPreview from "./DashboardPreview.tsx";
+import {ArrowUpRight} from "lucide-react"
+import {Link} from "react-router"
+import DashboardPreview from "./DashboardPreview.tsx"
 
 function Hero() {
     return (
@@ -29,12 +30,12 @@ function Hero() {
                     >
                         Explore on GitHub <ArrowUpRight size={18} className="text-white inline" />
                     </a>
-                    <a
-                        href="/app"
+                    <Link
+                        to="/app"
                         className="rounded-lg border border-border px-6 py-3 font-semibold transition-colors hover:bg-surface-secondary"
                     >
                         Get started
-                    </a>
+                    </Link>
                 </div>
 
                 <p className="mt-8 text-sm text-text-secondary">
