@@ -2,7 +2,8 @@ import { useState } from "react"
 import { useNavigate } from "react-router"
 import {
     Save,
-    Trash
+    Trash,
+    Loader2
 } from "lucide-react"
 
 import { useAuth } from "../context/AuthContext.tsx"
@@ -17,9 +18,11 @@ function Profile() {
     const [ email, setEmail ] = useState(user.email)
     const [ username, setUsername ] = useState(user.name)
     const [ password, setPassword ] = useState("")
+    const [ newPassword, setNewPassword ] = useState("")
     const [ confirmPassword, setConfirmPassword ] = useState("")
     const [ showDelete, setShowDelete ] = useState(false)
     const [ deleteConfirmed, setDeleteConfirmed ] = useState(false)
+    const [ isDeleteLoading, setIsDeleteLoading ] = useState(false)
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -27,13 +30,14 @@ function Profile() {
     }
 
     const handleDelete = async () => {
-        if ( !deleteConfirmed ) return;
+        if ( !deleteConfirmed ) return
 
-        
+        setIsDeleteLoading(true)
     }
 
     const handleShowDelete = () => {
         setShowDelete(true)
+        navigate("/app/profile#confirm-delete")
     }
 
     return (
@@ -116,8 +120,8 @@ function Profile() {
                                         id="password"
                                         label="New Password"
                                         type="password"
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
+                                        value={newPassword}
+                                        onChange={(e) => setNewPassword(e.target.value)}
                                         placeholder="Enter your new password"
                                         autoComplete="new-password"
                                         showPasswordToggle
@@ -138,7 +142,7 @@ function Profile() {
 
                             {/* Confirm Delete */}
                             {showDelete && (
-                                <section className="rounded-xl border border-red-500/30 bg-surface p-6">
+                                <section id="confirm-delete" className="rounded-xl border border-red-500/30 bg-surface p-6">
                                     <div className="mb-6">
                                         <h2 className="text-base font-semibold text-red-500">
                                             Delete your account
@@ -149,6 +153,18 @@ function Profile() {
                                     </div>
 
                                     <div className="space-y-5">
+                                        <FormInput
+                                            id="password"
+                                            label="Password"
+                                            type="password"
+                                            value={password}
+                                            onChange={(e) => setPassword(e.target.value)}
+                                            placeholder="Enter your password"
+                                            autoComplete="current-password"
+                                            required
+                                            showPasswordToggle
+                                        />
+
                                         <label className="flex items-start gap-3 cursor-pointer">
                                             <input
                                                 type="checkbox"
@@ -168,10 +184,14 @@ function Profile() {
                                         <button
                                             type="button"
                                             onClick={handleDelete}
-                                            disabled={!deleteConfirmed}
+                                            disabled={!deleteConfirmed || password == "" || isDeleteLoading}
                                             className="flex items-center gap-2 rounded-lg bg-red-500 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                                         >
-                                            <Trash size={18} />
+                                            {isDeleteLoading ? (
+                                                <Loader2 size={18} className="animate-spin" />
+                                            ) : (
+                                                <Trash size={18} />
+                                            )}
                                             Permanently Delete Account
                                         </button>
                                     </div>
@@ -194,7 +214,8 @@ function Profile() {
                                 <button
                                     type="submit"
                                     form="profile-form"
-                                    className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+                                    disabled={isDeleteLoading}
+                                    className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     <Save size={18} />
                                     Save Changes

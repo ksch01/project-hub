@@ -9,14 +9,15 @@ function Login() {
         login,
         signup,
         isAuthenticated,
-        isLoading: isAuthLoading,
-        checkAuth
+        isLoading: isAuthLoading
     } = useAuth();
     const navigate = useNavigate();
 
-    if (!isAuthLoading && isAuthenticated) {
-        navigate("/app", {replace: true})
-    }
+    useEffect(() => {
+        if (!isAuthLoading && isAuthenticated) {
+            navigate("/app", {replace: true})
+        }
+    })
 
     const [isRegister, setIsRegister] = useState(false);
     const [email, setEmail] = useState("");

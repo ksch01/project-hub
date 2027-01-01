@@ -8,15 +8,14 @@ import {
 
 import { getDeviceId } from "../util/device.ts"
 
-type Auth = {
-    accessToken: string
-}
-
-type User = {
-    id: number
-    name: string
-    email: string
-}
+import type { Auth, User, AuthInfo } from "../util/api.ts"
+import {
+    setAuthRefreshHandler,
+    refreshAuth,
+    loginUser,
+    logoutUser,
+    signupUser,
+} from "../util/api.ts"
 
 type AuthContextType = {
     auth: Auth | null,
@@ -36,6 +35,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
+    const authHandler = (authInfo: AuthInfo) => {
+        setAuth(authInfo.auth)
+        setUser(authInfo.user)
+    }
+
     const checkAuth = async () => {
         setIsLoading(true)
 
@@ -54,87 +58,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 }
             }
 
-            const response = await fetch('/api/auth/refresh', {
-                method: 'POST',
-                headers: {
-                    'X-Device-Id': getDeviceId()
-                },
-                credentials: 'include',
-            })
-
-            if (!response.ok) {
-                setAuth(null)
-                return
-            }
-
-            const json = await response.json()
-            setAuth({accessToken: json.accessToken})
-            setUser(json.user)
+            await refreshAuth()
         } catch {
             setAuth(null)
+            setUser(null)
         } finally {
             setIsLoading(false)
         }
     }
 
     useEffect(() => {
+        setAuthRefreshHandler(authHandler)
         checkAuth()
     }, [])
 
     const login = async (email: string, password: string) => {
-        const response = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Device-Id': getDeviceId()
-            },
-            credentials: 'include',
-            body: JSON.stringify({ email, password }),
-        })
+        const response = await loginUser(email, password)
 
         if (!response.ok) {
             throw new Error('Login failed')
         }
-
-        const json = await response.json()
-        setAuth({accessToken: json.accessToken})
-        setUser(json.user)
     }
 
     const signup = async (email: string, name: string, password: string) => {
-        const response = await fetch('/api/auth/create', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Device-Id': getDeviceId()
-            },
-            credentials: 'include',
-            body: JSON.stringify({ email, name, password }),
-        })
+        const response = await signupUser(email, name, password)
 
         if (!response.ok) {
             throw new Error('Sign up failed')
         }
-
-        const json = await response.json()
-        setAuth({accessToken: json.accessToken})
-        setUser(json.user)
     }
 
     const logout = async () => {
-        const response = await fetch('/api/auth/logout', {
-            method: 'POST',
-            headers: {
-                "Authorization": `Bearer ${auth?.accessToken}`
-            },
-            credentials: 'include'
-        })
+        const response = await logoutUser()
 
         if (!response.ok) {
             throw new Error("Logout failed")
         }
-
-        setAuth(null)
     }
 
     return (
