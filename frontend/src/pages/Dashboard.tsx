@@ -14,6 +14,11 @@ import {
     Bell,
 } from 'lucide-react'
 
+import AppSidebar from "../components/AppSidebar.tsx"
+import AppHeader from "../components/AppHeader.tsx"
+import {useAuth} from "../context/AuthContext.tsx";
+import {useNavigate} from "react-router";
+
 const projects = [
     {
         id: 1,
@@ -66,73 +71,27 @@ const tasks = [
 ]
 
 function DashboardPage() {
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        try {
+            await logout()
+            navigate("/login", { replace: true })
+        } catch {
+
+        }
+    }
+
     return (
         <div className="min-h-screen bg-background text-text-primary">
             <div className="flex min-h-screen">
 
-                {/* Sidebar */}
-                <aside className="hidden w-64 shrink-0 border-r border-border bg-surface px-5 py-6 md:flex md:flex-col">
-                    <div className="mb-10 flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
-                            <LayoutDashboard size={20} />
-                        </div>
-                        <span className="text-xl font-bold">Project Hub</span>
-                    </div>
+                <AppSidebar />
 
-                    <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                        Workspace
-                    </p>
-
-                    <nav className="space-y-1">
-                        <a href="/app" className="flex items-center gap-3 rounded-lg bg-primary/10 px-3 py-2.5 text-sm font-medium text-primary">
-                            <LayoutDashboard size={18} />
-                            Dashboard
-                        </a>
-                        <a href="/app/projects" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary hover:bg-surface-secondary hover:text-text-primary">
-                            <FolderKanban size={18} />
-                            Projects
-                        </a>
-                        <a href="/app/tasks" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary hover:bg-surface-secondary hover:text-text-primary">
-                            <ListTodo size={18} />
-                            My Tasks
-                        </a>
-                        <a href="/app/team" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary hover:bg-surface-secondary hover:text-text-primary">
-                            <Users size={18} />
-                            Team
-                        </a>
-                    </nav>
-
-                    <div className="mt-auto">
-                        <a href="/app/settings" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-text-secondary hover:bg-surface-secondary hover:text-text-primary">
-                            <Settings size={18} />
-                            Settings
-                        </a>
-                    </div>
-                </aside>
-
-                {/* Main content */}
                 <main className="min-w-0 flex-1">
 
-                    {/* Header */}
-                    <header className="flex h-16 items-center justify-between border-b border-border bg-surface px-6 lg:px-10">
-                        <div className="flex items-center gap-2 text-sm text-text-secondary">
-                            <span>Workspace</span>
-                            <span>/</span>
-                            <span className="font-medium text-text-primary">Dashboard</span>
-                        </div>
-
-                        <div className="flex items-center gap-4">
-                            <button className="text-text-secondary hover:text-text-primary">
-                                <Search size={19} />
-                            </button>
-                            <button className="text-text-secondary hover:text-text-primary">
-                                <Bell size={19} />
-                            </button>
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                                JD
-                            </div>
-                        </div>
-                    </header>
+                    <AppHeader page="Dashboard" name="John Doe" onLogout={logout}/>
 
                     <div className="mx-auto max-w-7xl space-y-8 px-6 py-8 lg:px-10">
 

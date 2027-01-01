@@ -1,12 +1,22 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import {useEffect, useState} from "react";
+import {Link, Navigate, useNavigate} from "react-router";
 import Nav from "../components/Nav";
 import FormInput from "../components/FormInput.tsx"
 import { useAuth } from "../context/AuthContext";
 
-export default function Login() {
-    const { login, signup } = useAuth();
+function Login() {
+    const {
+        login,
+        signup,
+        isAuthenticated,
+        isLoading: isAuthLoading,
+        checkAuth
+    } = useAuth();
     const navigate = useNavigate();
+
+    if (!isAuthLoading && isAuthenticated) {
+        navigate("/app", {replace: true})
+    }
 
     const [isRegister, setIsRegister] = useState(false);
     const [email, setEmail] = useState("");
@@ -188,3 +198,5 @@ export default function Login() {
         </div>
     );
 }
+
+export default Login

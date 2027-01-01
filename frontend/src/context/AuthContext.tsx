@@ -30,6 +30,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsLoading(true)
 
         try {
+            if (!!auth) {
+                const existingToken = auth.accessToken
+
+                const payload = JSON.parse(
+                    atob(existingToken.split('.')[1])
+                )
+
+                const isValid = payload.exp * 1000 > Date.now()
+
+                if (isValid) {
+                    return
+                }
+            }
+
             const response = await fetch('/api/auth/refresh', {
                 method: 'POST',
                 headers: {
@@ -43,15 +57,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 return
             }
 
-            const data = await response.json()
-
-            setAuth({ accessToken: data.accessToken })
+            const json = await response.json()
+            setAuth(json)
         } catch {
             setAuth(null)
         } finally {
             setIsLoading(false)
         }
     }
+
+    useEffect(() => {
+        checkAuth()
+    }, [])
 
     const login = async (email: string, password: string) => {
         const response = await fetch('/api/auth/login', {
@@ -92,10 +109,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const logout = async () => {
-        await fetch('/api/auth/logout', {
+        const response = await fetch('/api/auth/logout', {
             method: 'POST',
-            credentials: 'include',
+            headers: {
+                "Authorization": `Bearer ${auth?.accessToken}`
+            },
+            credentials: 'include'
         })
+
+        if (!response.ok) {
+            throw new Error("Logout failed")
+        }
 
         setAuth(null)
     }

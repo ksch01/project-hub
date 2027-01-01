@@ -10,13 +10,7 @@ export default function ProtectedRoute() {
         checkAuth
     } = useAuth()
 
-    const [checked, setChecked] = useState(false)
-
-    useEffect(() => {
-        checkAuth().finally(() => setChecked(true))
-    }, [])
-
-    if (!checked || isLoading) {
+    if (isLoading) {
         return <div>Loading...</div>
     }
 
