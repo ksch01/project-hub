@@ -14,7 +14,9 @@ type AuthContextType = {
     auth: Auth | null
     isAuthenticated: boolean
     isLoading: boolean
+    checkAuth: () => Promise<void>
     login: (email: string, password: string) => Promise<void>
+    signup: (email: string, name: string, password: string) => Promise<void>
     logout: () => Promise<void>
 }
 
@@ -24,38 +26,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [auth, setAuth] = useState<Auth | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
-    useEffect(() => {
-        const checkAuth = async () => {
-            try {
-                const response = await fetch('/api/auth/refresh', {
-                    method: 'POST',
-                    headers: {
-                        'X-Device-Id': 'debug-test'
-                    },
-                    credentials: 'include',
-                })
+    const checkAuth = async () => {
+        setIsLoading(true)
 
-                if (response.ok) {
-                    const auth = await response.json()
-                    setAuth(auth)
-                } else {
-                    setAuth(null)
-                }
-            } catch {
+        try {
+            const response = await fetch('/api/auth/refresh', {
+                method: 'POST',
+                headers: {
+                    'X-Device-Id': 'debug-test'
+                },
+                credentials: 'include',
+            })
+
+            if (!response.ok) {
                 setAuth(null)
-            } finally {
-                setIsLoading(false)
+                return
             }
-        }
 
-        checkAuth()
-    }, [])
+            const data = await response.json()
+
+            setAuth({ accessToken: data.accessToken })
+        } catch {
+            setAuth(null)
+        } finally {
+            setIsLoading(false)
+        }
+    }
 
     const login = async (email: string, password: string) => {
         const response = await fetch('/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-Device-Id': 'debug-test'
             },
             credentials: 'include',
             body: JSON.stringify({ email, password }),
@@ -69,22 +72,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuth(auth)
     }
 
+    const signup = async (email: string, name: string, password: string) => {
+        const response = await fetch('/api/auth/create', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Device-Id': 'debug-test'
+            },
+            credentials: 'include',
+            body: JSON.stringify({ email, name, password }),
+        })
+
+        if (!response.ok) {
+            throw new Error('Sign up failed')
+        }
+
+        const auth = await response.json()
+        setAuth(auth)
+    }
+
     const logout = async () => {
         await fetch('/api/auth/logout', {
             method: 'POST',
             credentials: 'include',
         })
 
-        setUser(null)
+        setAuth(null)
     }
 
     return (
         <AuthContext.Provider
             value={{
-                user,
-                isAuthenticated: !!user,
+                auth,
+                isAuthenticated: !!auth,
                 isLoading,
+                checkAuth,
                 login,
+                signup,
                 logout,
             }}
         >

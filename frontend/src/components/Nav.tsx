@@ -25,7 +25,7 @@ function Nav({links} : {links: {href: string, title: string}[]}) {
     return (
         <>
             <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-                <a href="#" className="flex items-center gap-2 text-xl font-bold">
+                <a href="/" className="flex items-center gap-2 text-xl font-bold">
                     <LayoutDashboard size={24} className="text-primary"/>
                     Project Hub
                 </a>
@@ -33,7 +33,7 @@ function Nav({links} : {links: {href: string, title: string}[]}) {
                 <div className="hidden items-center gap-8 text-sm text-text-secondary md:flex">
                 {
                     links.map(link =>
-                        <a href={link.href} className="transition-colors hover:text-primary">{link.title}</a>
+                        <a key={link.href} href={link.href} className="transition-colors hover:text-primary">{link.title}</a>
                     )
                 }
             </div>
