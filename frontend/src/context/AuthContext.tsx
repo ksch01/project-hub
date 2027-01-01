@@ -6,6 +6,8 @@ import {
     type ReactNode,
 } from 'react'
 
+import { getDeviceId } from "../util/device.ts"
+
 type Auth = {
     accessToken: string
 }
@@ -55,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const response = await fetch('/api/auth/refresh', {
                 method: 'POST',
                 headers: {
-                    'X-Device-Id': 'debug-test'
+                    'X-Device-Id': getDeviceId()
                 },
                 credentials: 'include',
             })
@@ -84,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-Device-Id': 'debug-test'
+                'X-Device-Id': getDeviceId()
             },
             credentials: 'include',
             body: JSON.stringify({ email, password }),
@@ -104,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-Device-Id': 'debug-test'
+                'X-Device-Id': getDeviceId()
             },
             credentials: 'include',
             body: JSON.stringify({ email, name, password }),
