@@ -46,7 +46,8 @@ function Login() {
             }
 
             navigate("/app", { replace: true });
-        } catch {
+        } catch (e) {
+            console.log(e)
             setError(
                 isRegister
                     ? "Registration failed."

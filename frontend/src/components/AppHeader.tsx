@@ -2,15 +2,16 @@
 import { useState, useRef, useEffect } from "react";
 import { Search, Bell, User, LogOut, Settings, ChevronDown } from "lucide-react";
 
+import { useAuth } from "../context/AuthContext";
+
 interface AppHeaderProps {
     page: string;
-    name: string;
-    onLogout: () => void;
 }
 
-export default function AppHeader({ page, name, onLogout }: AppHeaderProps) {
+export default function AppHeader({ page, }: AppHeaderProps) {
     const [accountMenuOpen, setAccountMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
+    const { user, logout } = useAuth();
 
     // Close menu when clicking outside
     useEffect(() => {
@@ -30,9 +31,12 @@ export default function AppHeader({ page, name, onLogout }: AppHeaderProps) {
         };
     }, []);
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
         setAccountMenuOpen(false);
-        onLogout();
+        try {
+            await logout()
+            navigate("/login", { replace: true })
+        } catch { }
     };
 
     return (
@@ -83,7 +87,7 @@ export default function AppHeader({ page, name, onLogout }: AppHeaderProps) {
                         >
                             <div className="border-b border-border px-4 py-3">
                                 <p className="text-sm font-medium text-text-primary">
-                                    {name}
+                                    {user.name}
                                 </p>
                                 <p className="text-xs text-text-secondary">
                                     Manage your account

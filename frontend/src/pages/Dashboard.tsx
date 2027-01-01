@@ -74,15 +74,6 @@ function DashboardPage() {
     const { logout } = useAuth();
     const navigate = useNavigate();
 
-    const handleLogout = async () => {
-        try {
-            await logout()
-            navigate("/login", { replace: true })
-        } catch {
-
-        }
-    }
-
     return (
         <div className="min-h-screen bg-background text-text-primary">
             <div className="flex min-h-screen">
@@ -91,7 +82,7 @@ function DashboardPage() {
 
                 <main className="min-w-0 flex-1">
 
-                    <AppHeader page="Dashboard" name="John Doe" onLogout={logout}/>
+                    <AppHeader page="Dashboard" />
 
                     <div className="mx-auto max-w-7xl space-y-8 px-6 py-8 lg:px-10">
 

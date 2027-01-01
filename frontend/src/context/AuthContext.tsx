@@ -8,15 +8,17 @@ import {
 
 type Auth = {
     accessToken: string
-    user: {
-        id: number
-        name: string
-        email: string
-    }
+}
+
+type User = {
+    id: number
+    name: string
+    email: string
 }
 
 type AuthContextType = {
-    auth: Auth | null
+    auth: Auth | null,
+    user: User | null,
     isAuthenticated: boolean
     isLoading: boolean
     checkAuth: () => Promise<void>
@@ -29,6 +31,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [auth, setAuth] = useState<Auth | null>(null)
+    const [user, setUser] = useState<User | null>(null)
     const [isLoading, setIsLoading] = useState(true)
 
     const checkAuth = async () => {
@@ -63,7 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
 
             const json = await response.json()
-            setAuth(json)
+            setAuth({accessToken: json.accessToken})
+            setUser(json.user)
         } catch {
             setAuth(null)
         } finally {
@@ -90,8 +94,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw new Error('Login failed')
         }
 
-        const auth = await response.json()
-        setAuth(auth)
+        const json = await response.json()
+        setAuth({accessToken: json.accessToken})
+        setUser(json.user)
     }
 
     const signup = async (email: string, name: string, password: string) => {
@@ -109,8 +114,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw new Error('Sign up failed')
         }
 
-        const auth = await response.json()
-        setAuth(auth)
+        const json = await response.json()
+        setAuth({accessToken: json.accessToken})
+        setUser(json.user)
     }
 
     const logout = async () => {
@@ -133,6 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         <AuthContext.Provider
             value={{
                 auth,
+                user,
                 isAuthenticated: !!auth,
                 isLoading,
                 checkAuth,
