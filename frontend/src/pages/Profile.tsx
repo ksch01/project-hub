@@ -41,7 +41,7 @@ function Profile() {
         if (response.ok) {
             navigate("/login")
         } else {
-            setDeleteError(`Failed to delete account. (${response.status} ${response.statusText})`)
+            setDeleteError(`Failed to delete account. (${response.status} ${response.statusText} ${response.body ? ` - ${await response.text()}` : ''})`)
         }
 
         setIsDeleteLoading(false)
@@ -55,10 +55,10 @@ function Profile() {
     return (
         <div className="min-h-screen bg-background text-text-primary">
             <div className="flex min-h-screen">
-                <AppSidebar page="Projects" />
+                <AppSidebar page="Profile" />
 
                 <main className="min-w-0 flex-1">
-                    <AppHeader page="Projects" />
+                    <AppHeader page="Profile" />
 
                     <div className="mx-auto max-w-2xl px-6 py-8 lg:px-10">
 

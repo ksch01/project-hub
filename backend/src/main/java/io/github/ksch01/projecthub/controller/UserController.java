@@ -1,14 +1,13 @@
 package io.github.ksch01.projecthub.controller;
 
-import io.github.ksch01.projecthub.dto.AuthResponse;
-import io.github.ksch01.projecthub.dto.CreateUserRequest;
-import io.github.ksch01.projecthub.dto.LoginUserRequest;
-import io.github.ksch01.projecthub.dto.UserDto;
+import io.github.ksch01.projecthub.dto.*;
+import io.github.ksch01.projecthub.entity.Session;
 import io.github.ksch01.projecthub.entity.User;
 import io.github.ksch01.projecthub.exception.MalformedHeaderException;
 import io.github.ksch01.projecthub.repository.UserRepository;
 import io.github.ksch01.projecthub.service.SessionService;
 import io.github.ksch01.projecthub.exception.UnauthorizedException;
+import io.github.ksch01.projecthub.service.UserService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -30,15 +29,18 @@ import java.util.Optional;
 @RequestMapping("/auth")
 public class UserController {
 
+    private final UserService userService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final SessionService sessionService;
 
     public UserController(
+            UserService userService,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             SessionService sessionService
     ) {
+        this.userService = userService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.sessionService = sessionService;
@@ -46,7 +48,7 @@ public class UserController {
 
     private String getDeviceId(HttpServletRequest httpRequest) {
         String deviceId = httpRequest.getHeader("X-Device-Id");
-        if (deviceId == null || deviceId.isEmpty()) throw new MalformedHeaderException("Missing X-Device-Id header.");
+        if (deviceId == null || deviceId.isEmpty()) throw new MalformedHeaderException("Missing X-Device-Id header");
         return deviceId;
     }
 
@@ -106,12 +108,12 @@ public class UserController {
 
     @PostMapping("/login")
     ResponseEntity<Object> loginUser(@RequestBody @Valid LoginUserRequest loginUserRequest, HttpServletRequest httpRequest) {
-        String deviceId = getDeviceId(httpRequest);
-
         User persisted = userRepository.findByEmail(loginUserRequest.email());
         if (persisted == null || !passwordEncoder.matches(loginUserRequest.password(), persisted.getPassword())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
+
+        String deviceId = getDeviceId(httpRequest);
         SessionService.Tokens sessionTokens = sessionService.initSession(persisted, deviceId);
 
         return getSessionResponse(sessionTokens, persisted);
@@ -130,6 +132,24 @@ public class UserController {
     @PostMapping("/logout")
     ResponseEntity<Object> logoutUser(HttpServletRequest httpRequest) {
         sessionService.revokeSession(getRefreshToken(httpRequest));
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.OK);
+        return setRefreshToken(response, "", Duration.ZERO).build();
+    }
+
+    @PostMapping("/delete")
+    ResponseEntity<Object> deleteUser(@RequestBody @Valid DeleteUserRequest deleteUserRequest, HttpServletRequest httpRequest) {
+        Session session = sessionService.getSession(getRefreshToken(httpRequest), getDeviceId(httpRequest));
+        if (session == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        User user = session.getUser();
+        if (user == null || !passwordEncoder.matches(deleteUserRequest.password(), user.getPassword())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        userService.deleteUser(user.getId());
+
         ResponseEntity.BodyBuilder response = ResponseEntity.status(HttpStatus.OK);
         return setRefreshToken(response, "", Duration.ZERO).build();
     }

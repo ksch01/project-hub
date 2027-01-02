@@ -125,13 +125,22 @@ export async function logoutUser() : Promise<Response> {
 }
 
 export async function deleteUser(password: string) : Promise<Response> {
-    return await aFetch('/api/auth/delete', {
+    const response = await aFetch('/api/auth/delete', {
         method: 'POST',
+        credentials: 'include',
         headers: {
             'Content-Type': 'application/json',
+            'X-Device-Id': getDeviceId()
         },
         body: JSON.stringify({ password })
     })
+
+    if (response.ok) {
+        auth = {ok: false, auth: null, user: null}
+        authRefreshHandler(auth)
+    }
+
+    return response
 }
 
 export function setAuthRefreshHandler(handler: (info: AuthInfo) => {}) {

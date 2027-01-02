@@ -134,9 +134,21 @@ public class SessionService {
         return new SessionService.Refresh(sessionTokens, user);
     }
 
+    public Session getSession(String refreshToken, String deviceId) {
+        Session session = sessionRepository.findByToken(hashToken(refreshToken));
+
+        if (session == null || !session.getDeviceId().equals(deviceId)) throw new SessionInvalidException("Session token is invalid.");
+
+        return session;
+    }
+
     public void revokeSession(String refreshToken) {
         Session session = sessionRepository.findByToken(hashToken(refreshToken));
 
         if (session != null) sessionRepository.delete(session);
+    }
+
+    public void revokeSession(Session session) {
+        revokeSession(session.getToken());
     }
 }
